@@ -1,0 +1,21 @@
+{
+  "entity": {
+    "sensor": {
+      "balance": {"default": "mdi:cash-clock"},
+      "month_gse": {"default": "mdi:transmission-tower-import"},
+      "month_not_bought": {"default": "mdi:home-lightning-bolt"},
+      "month_savings": {"default": "mdi:piggy-bank"},
+      "month_self_consumption": {"default": "mdi:solar-power"},
+      "month_self_sufficiency": {"default": "mdi:home-percent"},
+      "month_worth": {"default": "mdi:cash-plus"},
+      "total": {"default": "mdi:cash-multiple"},
+      "year_gse": {"default": "mdi:transmission-tower-import"},
+      "year_not_bought": {"default": "mdi:home-lightning-bolt"},
+      "year_savings": {"default": "mdi:piggy-bank"},
+      "year_self_consumption": {"default": "mdi:solar-power"},
+      "year_self_sufficiency": {"default": "mdi:home-percent"},
+      "year_worth": {"default": "mdi:cash-plus"}
+    }
+  },
+  "services": {"get_report": {"service": "mdi:table-large"}}
+}

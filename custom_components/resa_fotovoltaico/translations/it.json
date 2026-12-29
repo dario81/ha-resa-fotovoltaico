@@ -1,0 +1,463 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Il tuo impianto",
+        "description": "Scegli i contatori di energia. Quelli della dashboard Energia sono già compilati.",
+        "data": {
+          "produced": "Energia prodotta",
+          "exported": "Energia immessa in rete",
+          "imported": "Energia prelevata dalla rete",
+          "charged": "Energia caricata in batteria",
+          "discharged": "Energia scaricata dalla batteria",
+          "after_battery": "La produzione comprende già la batteria"
+        },
+        "data_description": {
+          "produced": "Scegline più di uno se hai più inverter, o se hai sostituito un contatore.",
+          "charged": "Lascia vuoto se non hai una batteria.",
+          "after_battery": "Attiva solo se il tuo inverter ibrido misura l'uscita dopo la batteria: senza l'energia caricata e con quella scaricata."
+        }
+      },
+      "reconfigure": {
+        "title": "Il tuo impianto",
+        "data": {
+          "produced": "Energia prodotta",
+          "exported": "Energia immessa in rete",
+          "imported": "Energia prelevata dalla rete",
+          "charged": "Energia caricata in batteria",
+          "discharged": "Energia scaricata dalla batteria",
+          "after_battery": "La produzione comprende già la batteria"
+        },
+        "data_description": {
+          "produced": "Scegline più di uno se hai più inverter, o se hai sostituito un contatore.",
+          "charged": "Lascia vuoto se non hai una batteria.",
+          "after_battery": "Attiva solo se il tuo inverter ibrido misura l'uscita dopo la batteria: senza l'energia caricata e con quella scaricata."
+        }
+      },
+      "contract": {
+        "title": "Contratto con il GSE",
+        "description": "Che cosa ricevi per l'energia che immetti in rete?",
+        "data": {
+          "contract": "Contratto"
+        }
+      },
+      "net_metering": {
+        "title": "Scambio sul posto",
+        "data": {
+          "customer": "Fornitura",
+          "surplus": "Eccedenze"
+        },
+        "data_description": {
+          "surplus": "Quello che hai scelto con il GSE per gli anni in cui l'energia immessa vale più di quella prelevata."
+        }
+      },
+      "withdrawal": {
+        "title": "Ritiro dedicato",
+        "description": "**Sperimentale**: non è ancora stato confrontato con pagamenti reali.",
+        "data": {
+          "minimum_price": "Prezzo minimo garantito"
+        },
+        "data_description": {
+          "minimum_price": "Solo se l'hai chiesto al GSE. ARERA lo pubblica ogni anno. Lascia vuoto per usare solo il prezzo di mercato."
+        }
+      },
+      "market": {
+        "title": "Prezzi di mercato",
+        "description": "Quello che paga il GSE dipende dai prezzi del mercato elettrico. Puoi cambiare la fonte in ogni momento, anche per disattivare il GME.",
+        "data": {
+          "market": "Fonte"
+        }
+      },
+      "gme": {
+        "title": "Prezzi del GME",
+        "description": "⚠️ **Solo per uso privato.** Il GME consente di usare i suoi dati solo a scopo privato e informativo. Sono vietati ogni uso economico o commerciale e la diffusione dei dati ad altri.\n\nLe credenziali sono personali e gratuite: [chiedile al GME]({registration}). Restano nel tuo Home Assistant e vengono inviate solo al GME.\n\nSe non sei d'accordo, chiudi questa finestra, ricomincia e scegli un'altra fonte.",
+        "data": {
+          "zone": "Zona di mercato",
+          "username": "Nome utente",
+          "password": "Password",
+          "private_use": "Userò i dati del GME solo a scopo privato"
+        }
+      },
+      "price_sensor": {
+        "title": "Prezzi da un sensore",
+        "description": "I sensori devono essere in €/kWh o €/MWh e conservare le statistiche. Il periodo prima che esistessero si può completare a mano.",
+        "data": {
+          "zonal_sensor": "Prezzo orario della tua zona",
+          "national_sensor": "Prezzo orario nazionale (PUN)"
+        },
+        "data_description": {
+          "national_sensor": "Se è vuoto, si usa il prezzo della zona."
+        }
+      },
+      "tariff": {
+        "title": "Prezzo di acquisto",
+        "description": "Quanto paghi l'energia elettrica? Dopo potrai aggiungere i prezzi precedenti o successivi: ogni mese tiene il suo.",
+        "data": {
+          "valid_from": "Valida dal",
+          "price": "Prezzo al kWh, o prezzo F1",
+          "price_f2": "Prezzo F2, o F23",
+          "price_f3": "Prezzo F3"
+        },
+        "data_description": {
+          "price": "Tutto quello che paghi per ogni kWh, con imposte e IVA. Lascia fuori le quote fisse: le paghi comunque.",
+          "price_f2": "Lascia vuoto se paghi lo stesso prezzo a tutte le ore.",
+          "price_f3": "Lascia vuoto se F2 e F3 costano uguale."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nuova password del GME",
+        "description": "Il GME ha rifiutato la password. Dura sei mesi: cambiala sul sito del GME, poi scrivi qui quella nuova. Per non usare più il GME, cambia la fonte nelle opzioni.",
+        "data": {
+          "username": "Nome utente",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "required": "Scegli almeno un contatore",
+      "battery_half": "Per la batteria servono entrambi i contatori: caricata e scaricata",
+      "repeated": "Lo stesso contatore è stato scelto due volte",
+      "band_missing": "Scrivi anche il prezzo F2",
+      "private_use": "Per usare i prezzi del GME devi accettare il solo uso privato",
+      "invalid_auth": "Il GME ha rifiutato il nome utente o la password. La password ricevuta per email va cambiata sul sito del GME prima di usarla qui.",
+      "cannot_connect": "Il GME non risponde. Riprova più tardi, o scegli un'altra fonte.",
+      "wrong_unit": "Il sensore deve essere in €/kWh o €/MWh",
+      "no_history": "Il sensore non conserva le statistiche"
+    },
+    "abort": {
+      "already_configured": "Questo impianto è già configurato",
+      "reconfigure_successful": "Salvato",
+      "reauth_successful": "Salvato"
+    }
+  },
+  "options": {
+    "step": {
+      "contract": {
+        "title": "Contratto con il GSE",
+        "description": "Che cosa ricevi per l'energia che immetti in rete?",
+        "data": {
+          "contract": "Contratto"
+        }
+      },
+      "net_metering": {
+        "title": "Scambio sul posto",
+        "data": {
+          "customer": "Fornitura",
+          "surplus": "Eccedenze"
+        },
+        "data_description": {
+          "surplus": "Quello che hai scelto con il GSE per gli anni in cui l'energia immessa vale più di quella prelevata."
+        }
+      },
+      "withdrawal": {
+        "title": "Ritiro dedicato",
+        "description": "**Sperimentale**: non è ancora stato confrontato con pagamenti reali.",
+        "data": {
+          "minimum_price": "Prezzo minimo garantito"
+        },
+        "data_description": {
+          "minimum_price": "Solo se l'hai chiesto al GSE. ARERA lo pubblica ogni anno. Lascia vuoto per usare solo il prezzo di mercato."
+        }
+      },
+      "market": {
+        "title": "Prezzi di mercato",
+        "description": "Quello che paga il GSE dipende dai prezzi del mercato elettrico. Puoi cambiare la fonte in ogni momento, anche per disattivare il GME.",
+        "data": {
+          "market": "Fonte"
+        }
+      },
+      "gme": {
+        "title": "Prezzi del GME",
+        "description": "⚠️ **Solo per uso privato.** Il GME consente di usare i suoi dati solo a scopo privato e informativo. Sono vietati ogni uso economico o commerciale e la diffusione dei dati ad altri.\n\nLe credenziali sono personali e gratuite: [chiedile al GME]({registration}). Restano nel tuo Home Assistant e vengono inviate solo al GME.\n\nSe non sei d'accordo, chiudi questa finestra, ricomincia e scegli un'altra fonte.",
+        "data": {
+          "zone": "Zona di mercato",
+          "username": "Nome utente",
+          "password": "Password",
+          "private_use": "Userò i dati del GME solo a scopo privato"
+        }
+      },
+      "price_sensor": {
+        "title": "Prezzi da un sensore",
+        "description": "I sensori devono essere in €/kWh o €/MWh e conservare le statistiche. Il periodo prima che esistessero si può completare a mano.",
+        "data": {
+          "zonal_sensor": "Prezzo orario della tua zona",
+          "national_sensor": "Prezzo orario nazionale (PUN)"
+        },
+        "data_description": {
+          "national_sensor": "Se è vuoto, si usa il prezzo della zona."
+        }
+      }
+    },
+    "error": {
+      "private_use": "Per usare i prezzi del GME devi accettare il solo uso privato",
+      "invalid_auth": "Il GME ha rifiutato il nome utente o la password. La password ricevuta per email va cambiata sul sito del GME prima di usarla qui.",
+      "cannot_connect": "Il GME non risponde. Riprova più tardi, o scegli un'altra fonte.",
+      "wrong_unit": "Il sensore deve essere in €/kWh o €/MWh",
+      "no_history": "Il sensore non conserva le statistiche"
+    }
+  },
+  "config_subentries": {
+    "tariff": {
+      "entry_type": "Tariffa",
+      "initiate_flow": {
+        "user": "Aggiungi una tariffa",
+        "reconfigure": "Modifica la tariffa"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi una tariffa",
+          "data": {
+            "valid_from": "Valida dal",
+            "price": "Prezzo al kWh, o prezzo F1",
+            "price_f2": "Prezzo F2, o F23",
+            "price_f3": "Prezzo F3"
+          },
+          "data_description": {
+            "price": "Tutto quello che paghi per ogni kWh, con imposte e IVA. Lascia fuori le quote fisse: le paghi comunque.",
+            "price_f2": "Lascia vuoto se paghi lo stesso prezzo a tutte le ore.",
+            "price_f3": "Lascia vuoto se F2 e F3 costano uguale."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica la tariffa",
+          "data": {
+            "valid_from": "Valida dal",
+            "price": "Prezzo al kWh, o prezzo F1",
+            "price_f2": "Prezzo F2, o F23",
+            "price_f3": "Prezzo F3"
+          },
+          "data_description": {
+            "price": "Tutto quello che paghi per ogni kWh, con imposte e IVA. Lascia fuori le quote fisse: le paghi comunque.",
+            "price_f2": "Lascia vuoto se paghi lo stesso prezzo a tutte le ore.",
+            "price_f3": "Lascia vuoto se F2 e F3 costano uguale."
+          }
+        }
+      },
+      "error": {
+        "band_missing": "Scrivi anche il prezzo F2"
+      },
+      "abort": {
+        "already_configured": "C'è già una tariffa da quel giorno",
+        "reconfigure_successful": "Salvato"
+      }
+    },
+    "payment": {
+      "entry_type": "Pagamento GSE",
+      "initiate_flow": {
+        "user": "Aggiungi un pagamento GSE",
+        "reconfigure": "Modifica il pagamento GSE"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi un pagamento GSE",
+          "description": "Usa l'anno a cui si riferiscono i soldi, non quello in cui sono arrivati.",
+          "data": {
+            "year": "Anno",
+            "advances": "Acconti, o pagamenti nel corso dell'anno",
+            "balance": "Conguaglio"
+          },
+          "data_description": {
+            "balance": "Per lo scambio sul posto arriva l'anno dopo. Lascia vuoto fino ad allora: quando lo scrivi, le cifre vere sostituiscono la stima."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica il pagamento GSE",
+          "description": "Usa l'anno a cui si riferiscono i soldi, non quello in cui sono arrivati.",
+          "data": {
+            "year": "Anno",
+            "advances": "Acconti, o pagamenti nel corso dell'anno",
+            "balance": "Conguaglio"
+          },
+          "data_description": {
+            "balance": "Per lo scambio sul posto arriva l'anno dopo. Lascia vuoto fino ad allora: quando lo scrivi, le cifre vere sostituiscono la stima."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "Quell'anno c'è già: modificalo",
+        "reconfigure_successful": "Salvato"
+      }
+    },
+    "market_year": {
+      "entry_type": "Prezzi di mercato",
+      "initiate_flow": {
+        "user": "Aggiungi prezzi di mercato",
+        "reconfigure": "Modifica i prezzi di mercato"
+      },
+      "step": {
+        "user": {
+          "title": "Aggiungi prezzi di mercato",
+          "description": "Prezzo medio di ogni mese in €/kWh (€/MWh diviso 1000). Scrivi solo i mesi che conosci.",
+          "data": {
+            "1": "Gennaio",
+            "2": "Febbraio",
+            "3": "Marzo",
+            "4": "Aprile",
+            "5": "Maggio",
+            "6": "Giugno",
+            "7": "Luglio",
+            "8": "Agosto",
+            "9": "Settembre",
+            "10": "Ottobre",
+            "11": "Novembre",
+            "12": "Dicembre",
+            "year": "Anno"
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica i prezzi di mercato",
+          "description": "Prezzo medio di ogni mese in €/kWh (€/MWh diviso 1000). Scrivi solo i mesi che conosci.",
+          "data": {
+            "1": "Gennaio",
+            "2": "Febbraio",
+            "3": "Marzo",
+            "4": "Aprile",
+            "5": "Maggio",
+            "6": "Giugno",
+            "7": "Luglio",
+            "8": "Agosto",
+            "9": "Settembre",
+            "10": "Ottobre",
+            "11": "Novembre",
+            "12": "Dicembre",
+            "year": "Anno"
+          }
+        }
+      },
+      "error": {
+        "no_prices": "Scrivi almeno un mese"
+      },
+      "abort": {
+        "already_configured": "Quell'anno c'è già: modificalo",
+        "reconfigure_successful": "Salvato"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "month_savings": {
+        "name": "Risparmio del mese"
+      },
+      "month_gse": {
+        "name": "GSE del mese"
+      },
+      "month_worth": {
+        "name": "Resa del mese"
+      },
+      "month_not_bought": {
+        "name": "Energia non comprata del mese"
+      },
+      "month_self_consumption": {
+        "name": "Autoconsumo del mese"
+      },
+      "month_self_sufficiency": {
+        "name": "Autosufficienza del mese"
+      },
+      "year_savings": {
+        "name": "Risparmio dell'anno"
+      },
+      "year_gse": {
+        "name": "GSE dell'anno"
+      },
+      "year_worth": {
+        "name": "Resa dell'anno"
+      },
+      "year_not_bought": {
+        "name": "Energia non comprata dell'anno"
+      },
+      "year_self_consumption": {
+        "name": "Autoconsumo dell'anno"
+      },
+      "year_self_sufficiency": {
+        "name": "Autosufficienza dell'anno"
+      },
+      "balance": {
+        "name": "Conguaglio previsto",
+        "state_attributes": {
+          "year": {
+            "name": "Anno"
+          }
+        }
+      },
+      "total": {
+        "name": "Resa totale",
+        "state_attributes": {
+          "since": {
+            "name": "Dal"
+          },
+          "years": {
+            "name": "Anni"
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "contract": {
+      "options": {
+        "net_metering": "Scambio sul posto",
+        "dedicated_withdrawal": "Ritiro dedicato (sperimentale)",
+        "none": "Nessuno dei due: conta solo l'autoconsumo"
+      }
+    },
+    "customer": {
+      "options": {
+        "home": "Domestica",
+        "other": "Altra in bassa tensione"
+      }
+    },
+    "surplus": {
+      "options": {
+        "paid": "Liquidate",
+        "credit": "Tenute a credito"
+      }
+    },
+    "market": {
+      "options": {
+        "gme": "GME: prezzi orari, solo per uso privato",
+        "sensor": "Un sensore di Home Assistant",
+        "manual": "Prezzi mensili scritti a mano"
+      }
+    },
+    "zone": {
+      "options": {
+        "NORD": "Nord",
+        "CNOR": "Centro Nord",
+        "CSUD": "Centro Sud",
+        "SUD": "Sud",
+        "CALA": "Calabria",
+        "SICI": "Sicilia",
+        "SARD": "Sardegna"
+      }
+    }
+  },
+  "exceptions": {
+    "no_statistics": {
+      "message": "Questi contatori non hanno ancora statistiche: {meters}"
+    },
+    "no_entry": {
+      "message": "Nessun impianto è attivo"
+    },
+    "choose_entry": {
+      "message": "Ci sono più impianti: scegline uno"
+    }
+  },
+  "issues": {
+    "meters": {
+      "title": "I contatori del fotovoltaico non tornano",
+      "description": "Nell'ultimo anno manca il {share} della produzione: in alcune ore dalla casa esce più energia di quella prodotta. Controlla di avere scelto i contatori giusti e, se hai una batteria, se la produzione la comprende già. Puoi cambiarli con *Riconfigura*."
+    }
+  },
+  "services": {
+    "get_report": {
+      "name": "Leggi il resoconto",
+      "description": "Restituisce mesi e anni: energia, risparmio e quanto paga il GSE.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Impianto",
+          "description": "Serve solo se ne hai più di uno."
+        }
+      }
+    }
+  }
+}
