@@ -421,13 +421,13 @@
     },
     "zone": {
       "options": {
-        "NORD": "North",
-        "CNOR": "Centre-North",
-        "CSUD": "Centre-South",
-        "SUD": "South",
-        "CALA": "Calabria",
-        "SICI": "Sicily",
-        "SARD": "Sardinia"
+        "nord": "North",
+        "cnor": "Centre-North",
+        "csud": "Centre-South",
+        "sud": "South",
+        "cala": "Calabria",
+        "sici": "Sicily",
+        "sard": "Sardinia"
       }
     }
   },

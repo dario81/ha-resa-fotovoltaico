@@ -33,7 +33,8 @@ MARKET_SENSOR = "sensor"
 MARKET_MANUAL = "manual"
 MARKETS = [MARKET_GME, MARKET_SENSOR, MARKET_MANUAL]
 CONF_ZONE = "zone"
-ZONES = ["NORD", "CNOR", "CSUD", "SUD", "CALA", "SICI", "SARD"]
+# The GME writes them in capital letters
+ZONES = ["nord", "cnor", "csud", "sud", "cala", "sici", "sard"]
 CONF_PRIVATE_USE = "private_use"
 CONF_ZONAL_SENSOR = "zonal_sensor"
 CONF_NATIONAL_SENSOR = "national_sensor"

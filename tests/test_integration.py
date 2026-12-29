@@ -30,7 +30,7 @@ MANUAL = {**SSP, "market": "manual"}
 WITH_GME = {
     **SSP,
     "market": "gme",
-    "zone": "NORD",
+    "zone": "nord",
     "username": "user",
     "password": "right",
     "private_use": True,
@@ -198,7 +198,7 @@ async def test_expired_password(hass, meters, gme_site):
     assert result["reason"] == "reauth_successful"
     await hass.async_block_till_done()
     assert entry.options["password"] == "new"
-    assert entry.options["zone"] == "NORD"
+    assert entry.options["zone"] == "nord"
     assert gme_site.asked
 
 

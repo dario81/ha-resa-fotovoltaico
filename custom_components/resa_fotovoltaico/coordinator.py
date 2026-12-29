@@ -111,7 +111,7 @@ class ResaCoordinator(DataUpdateCoordinator[Report]):
         if not self.uses_gme:
             await store.async_remove()
             return
-        zone = self.config_entry.options[CONF_ZONE]
+        zone = self.config_entry.options[CONF_ZONE].upper()
         saved = await store.async_load()
         if saved and saved["zone"] == zone:
             self._prices = {
@@ -170,7 +170,7 @@ class ResaCoordinator(DataUpdateCoordinator[Report]):
         if self.uses_gme:
             await self._read_gme(begin)
             return Market(
-                self._prices.get(options[CONF_ZONE], {}),
+                self._prices.get(options[CONF_ZONE].upper(), {}),
                 self._prices.get(gme.NATIONAL, {}),
             )
         if options[CONF_MARKET] != MARKET_SENSOR:
@@ -201,7 +201,7 @@ class ResaCoordinator(DataUpdateCoordinator[Report]):
     async def _read_gme(self, begin: float) -> None:
         """Read the missing prices, a few months at a time and the most recent first."""
         today = dt_util.now(gme.ITALY).date()
-        zone = self.config_entry.options[CONF_ZONE]
+        zone = self.config_entry.options[CONF_ZONE].upper()
         known = self._prices.get(zone, {})
         first = datetime.fromtimestamp(begin, gme.ITALY).date()
         wanted = [days for days in _months(first, today) if not _covered(known, *days)][
