@@ -21,6 +21,7 @@ ci sono, vedi subito gli anni precedenti.
 
 - **Configurazione dall'interfaccia**, con i contatori presi dalla dashboard Energia.
 - **Una scheda** per le plance, per computer, tablet e telefono, in chiaro e in scuro.
+  Dove c'è spazio, da 1080 pixel in su, la tabella sta accanto al grafico.
 - **14 sensori** con risparmio, GSE, autoconsumo e autosufficienza del mese e dell'anno.
 - **Un'azione** che restituisce tutto il resoconto, per notifiche e automazioni.
 - **Tariffe che cambiano nel tempo**, a prezzo unico o a fasce. Ogni mese tiene il suo prezzo.

@@ -30,6 +30,8 @@ const TEXT = {
 const DOMAIN = "resa_fotovoltaico";
 const RETRY = 60_000;
 const REFRESH = 600_000;
+const SIDE = 1080; // from this width the table sits beside the chart
+
 
 export const language = (hass) => ((hass?.locale?.language || hass?.language || "en").startsWith("it") ? "it" : "en");
 
@@ -91,7 +93,7 @@ button[disabled]{opacity:.3;cursor:default}
 .key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.key.a{background:var(--home)}.key.b{background:var(--grid)}
 .key.p{height:0;border-top:2px solid var(--secondary-text-color);border-radius:0;width:14px;vertical-align:4px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;line-height:16px;color:var(--secondary-text-color);margin-bottom:8px}
-.plot{position:relative;height:210px;flex:none}.plot svg{display:block;width:100%;height:100%}
+.plot{position:relative;flex:none}.plot svg{display:block;width:100%;height:100%}
 .plot text{fill:var(--secondary-text-color);font-size:12px}
 .grid{stroke:var(--divider-color);stroke-width:1}.a{fill:var(--home)}.b{fill:var(--grid)}.past{stroke:var(--secondary-text-color);stroke-width:2}
 .hit{fill:transparent;cursor:pointer}.hit:hover,.hit.on{fill:rgba(127,127,127,.15)}
@@ -104,6 +106,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}tr.sum td{font-weig
 tr[data-year]{cursor:pointer}
 .note{font-size:12px;line-height:16px;color:var(--secondary-text-color)}
 .wide .in{padding:20px}
+.two{display:grid;gap:28px;align-items:start}.two>div{display:flex;flex-direction:column;gap:16px;min-width:0}
 .narrow .off{display:none}.narrow .kpi{grid-template-columns:1fr 1fr}.narrow .kpi .first{grid-column:1/-1}
 `;
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -239,7 +242,11 @@ export class ResaFotovoltaicoCard extends Base {
       body = `<h2>${escape(title ?? t.name)}</h2><div class="soft" role="status">${t[report ? "empty" : this._error ?? "loading"]}</div>`;
     } else {
       const data = (this._data = model(report, this._view, this._year));
-      body = this._header(t, title, report) + this._summary(t, report, data) + this._chart(t, data) + (table === false ? "" : this._table(t, data)) + this._notes(t, report, data);
+      const head = this._header(t, title, report), top = this._summary(t, report, data), notes = this._notes(t, report, data);
+      const side = table !== false && this._width >= SIDE ? Math.round((this._width - 70) * 0.46) : 0;
+      body = side
+        ? `${head}<div class="two" style="grid-template-columns:${side}px minmax(0,1fr)"><div>${top}${this._chart(t, data, side, 264)}${notes}</div><div>${this._table(t, data)}</div></div>`
+        : head + top + this._chart(t, data) + (table === false ? "" : this._table(t, data)) + notes;
     }
     root.innerHTML = `<style>${STYLE}</style><ha-card class="${(this._width ?? 400) < 640 ? "narrow" : "wide"}"><div class="in">${body}</div></ha-card>`;
     if (scroll) root.querySelector(".in").scrollTop = scroll;
@@ -278,8 +285,8 @@ export class ResaFotovoltaicoCard extends Base {
     return `<div class="kpi">${boxes.join("")}</div>`;
   }
 
-  _chart(t, { rows, hasGse }) {
-    const width = Math.max(240, (this._width ?? 400) - ((this._width ?? 400) < 640 ? 34 : 42)), height = 210, left = 44, bottom = 22, top = 8;
+  _chart(t, { rows, hasGse }, side = 0, height = 210) {
+    const width = side || Math.max(240, (this._width ?? 400) - ((this._width ?? 400) < 640 ? 34 : 42)), left = 44, bottom = 22, top = 8;
     const energy = this._unit === "energy", two = energy || hasGse, past = this._view === "months" && rows.some((r) => r.before);
     const size = (row) => parts(row, this._unit).reduce((a, b) => a + Math.max(0, b), 0);
     const steps = ticks(Math.max(...rows.map((r) => Math.max(size(r), past && r.before ? size(r.before) : 0))));
@@ -308,7 +315,7 @@ export class ResaFotovoltaicoCard extends Base {
     ].filter(Boolean).join("");
     const unit = energy ? "kWh" : "€";
     this._geometry = { left, band, width };
-    return `<div><div class="legend">${legend}<span>${unit}</span></div><div class="plot"><svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${grid}${marks}</svg><div class="tip" hidden></div></div></div>`;
+    return `<div><div class="legend">${legend}<span>${unit}</span></div><div class="plot" style="height:${height}px"><svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${grid}${marks}</svg><div class="tip" hidden></div></div></div>`;
   }
 
   _table(t, { rows, sum, hasGse }) {

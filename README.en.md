@@ -36,6 +36,7 @@ statistics are there, you see the previous years at once.
 
 - **Setup from the user interface**, with the meters taken from the Energy dashboard.
 - **A card** for your dashboards, for computers, tablets and phones, light and dark.
+  Where there is room, from 1080 pixels up, the table sits beside the chart.
 - **14 sensors** with savings, GSE, self-consumption and self-sufficiency of the month and the year.
 - **An action** that returns the whole report, for notifications and automations.
 - **Tariffs that change over time**, with one price or time bands. Each month keeps its own price.
