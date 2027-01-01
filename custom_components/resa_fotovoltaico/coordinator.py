@@ -77,6 +77,7 @@ class Report:
     months: dict[tuple[int, int], Month] = field(default_factory=dict)
     years: dict[int, Year] = field(default_factory=dict)
     uses_gme: bool = False
+    partial: tuple[int, int] | None = None  # first month, if it started late
 
 
 def _store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
@@ -356,4 +357,6 @@ def _compute(
     recent = list(months.values())[-12:]
     whole = sum(month.flow.produced for month in recent)
     wrong = sum(month.wrong_kwh for month in recent) / whole if whole > 0 else 0.0
-    return Report(months, years, bool(hourly.zonal) and _uses_gme(entry)), wrong
+    partial = (start.year, start.month) if start.day > 1 else None
+    uses_gme = bool(hourly.zonal) and _uses_gme(entry)
+    return Report(months, years, uses_gme, partial), wrong

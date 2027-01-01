@@ -15,6 +15,7 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.util import dt as dt_util
 
 from .calc import Flow, self_consumption, self_sufficiency
 from .const import DOMAIN
@@ -54,12 +55,15 @@ def async_register(hass: HomeAssistant) -> None:
 
 def as_dict(report: Report) -> dict[str, Any]:
     """Return the report as plain values."""
+    now = dt_util.now()
+    not_whole = {report.partial, (now.year, now.month)}
     return {
         "uses_gme": report.uses_gme,
         "months": [
             {
                 "year": year,
                 "month": number,
+                "whole": (year, number) not in not_whole,
                 **_energy(month.flow),
                 "savings": round(month.savings, 2),
                 "gse": _round(month.gse),

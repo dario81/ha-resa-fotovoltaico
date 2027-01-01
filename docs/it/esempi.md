@@ -153,6 +153,7 @@ La risposta contiene le liste `months` e `years`. Per ogni periodo:
 | `savings`, `gse`, `total` | Risparmio, GSE e somma, in euro. `gse` è vuoto senza contratto |
 | `estimated` | Vero se manca una tariffa o un prezzo di quel periodo |
 | `gse_estimate`, `advances`, `balance` | Solo in `years`: stima, acconti e conguaglio, in euro |
+| `whole` | Solo in `months`: falso per il mese in corso e per il primo, se i contatori sono partiti dopo il giorno 1 |
 | `settled` | Solo in `years`: vero se hai scritto il conguaglio |
 
 `uses_gme` è vero quando i prezzi arrivano dal GME. In quel caso vale il

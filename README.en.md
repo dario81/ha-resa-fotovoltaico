@@ -89,8 +89,10 @@ restart Home Assistant.
 | ![Comparison of the years](docs/images/en/scheda-anni.png) | <img src="docs/images/en/telefono.png" alt="The card on a phone" width="260"> |
 
 - **Months / Years**: one year at a time, or all together. Tap a year in the table to open its months.
-- **Euro / Energy**: the yield in euros, or the kWh produced.
+- **Euro / Energy**: the yield in euros, or the kWh produced. The summary, the chart and the table all change.
 - The **dash** on each column is the same month of the year before.
+- The column **vs 2025** (or **vs year before**) is the difference, in euros or in kWh. It only counts the whole
+  months that both years have: the running month, and a first month that started halfway, are left out.
 - The **≈** sign marks an estimate: it disappears when you enter the final balance of the GSE.
 - Tap a column, or hover over it, to see the exact values.
 

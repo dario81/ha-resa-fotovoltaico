@@ -72,6 +72,8 @@ async def test_manual_prices(hass, meters):
     assert year["gse"] == NEAR(4 * DAYS * (0.1 + 0.06487), abs=0.1)
     assert not year["estimated"]
     assert running["estimated"]
+    months = (await report(hass))["months"]
+    assert [m["month"] for m in months if not m["whole"]] == [3]  # the running one
     # Until 12 of 10 March 2026: 68 whole days and two hours of sun
     assert value(hass, "year_not_bought") == NEAR(68 * 4 + 2)
     assert value(hass, "month_savings") == NEAR((9 * 4 + 2) * 0.25)
@@ -85,6 +87,21 @@ async def test_manual_prices(hass, meters):
         state(hass, "month_gse").attributes["last_reset"].startswith("2026-03-01T00:00")
     )
     assert "attribution" not in state(hass, "month_gse").attributes
+
+
+async def test_first_month_started_late(hass):
+    first = datetime(2026, 1, 15, tzinfo=gme.ITALY)
+    for name in ("produced", "exported", "imported"):
+        last = datetime(2026, 3, 10, 12, tzinfo=gme.ITALY)
+        await add_meter(hass, name, sun, first, last)
+    await async_wait_recording_done(hass)
+    await start(hass, make_entry(hass, {"contract": "none", "market": "manual"}))
+    months = (await report(hass))["months"]
+    assert [(m["month"], m["whole"]) for m in months] == [
+        (1, False),
+        (2, True),
+        (3, False),
+    ]
 
 
 async def test_payments(hass, meters):

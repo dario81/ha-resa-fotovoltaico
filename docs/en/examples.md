@@ -153,6 +153,7 @@ The answer contains the lists `months` and `years`. For each period:
 | `savings`, `gse`, `total` | Savings, GSE and their sum, in euros. `gse` is empty without a contract |
 | `estimated` | True if a tariff or a price of that period is missing |
 | `gse_estimate`, `advances`, `balance` | Only in `years`: estimate, advances and final balance, in euros |
+| `whole` | Only in `months`: false for the running month, and for the first one if the meters started after day 1 |
 | `settled` | Only in `years`: true if you entered the final balance |
 
 `uses_gme` is true when the prices come from the GME. In that case they are for

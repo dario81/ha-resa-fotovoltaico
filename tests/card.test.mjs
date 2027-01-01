@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const file = new URL("../custom_components/resa_fotovoltaico/frontend/resa-fotovoltaico-card.js", import.meta.url);
-const { ResaFotovoltaicoCard, language, model, parts, ticks } = await import(`data:text/javascript;base64,${readFileSync(file).toString("base64")}`);
+const { ResaFotovoltaicoCard, changes, language, model, parts, ticks } = await import(`data:text/javascript;base64,${readFileSync(file).toString("base64")}`);
 
-const month = (year, number, gse = 5) => ({ year, month: number, savings: 10, gse, total: 10 + (gse ?? 0), not_bought: 40, exported: 60, produced: 100, estimated: false });
+const month = (year, number, gse = 5) => ({ year, month: number, savings: 10, gse, total: 10 + (gse ?? 0), not_bought: 40, exported: 60, produced: 100, whole: true, estimated: false });
 const year = (number, settled, gse = 60) => ({ ...month(number, 0, gse), settled });
 const report = { months: [month(2024, 12), month(2025, 1), month(2025, 3)], years: [year(2024, true), year(2025, false)] };
 
@@ -32,6 +32,23 @@ test("years", () => {
   assert.deepEqual(rows.map((r) => r.from), [12, 1]);
   const whole = { ...report, months: [month(2024, 1), ...report.months] };
   assert.equal(model(whole, "years").rows[1].before.year, 2024);
+});
+
+test("differences only between whole months that both years have", () => {
+  const more = (m, kwh, total) => ({ ...m, produced: m.produced + kwh, total: m.total + total });
+  const two = {
+    months: [month(2024, 1), month(2024, 2, null), month(2024, 3), month(2024, 4), more(month(2025, 1), 20, -3), more(month(2025, 2), 5, 1), { ...more(month(2025, 3), 9, 9), whole: false }, month(2025, 5)],
+    years: [year(2024, true), year(2025, false)],
+  };
+  const change = changes(two, 2025);
+  assert.deepEqual(change.map(Boolean), [true, true, ...Array(10).fill(false)]);
+  assert.deepEqual(change[0], { produced: 20, not_bought: 0, exported: 0, total: -3 });
+  assert.equal(change[1].total, null); // one of the two has no GSE
+  const { rows, sum } = model(two, "months", 2025);
+  assert.equal(rows[0].change.produced, 20);
+  assert.deepEqual([sum.change.produced, sum.change.total], [25, -3]);
+  assert.deepEqual(model(two, "years").rows.map((r) => r.change?.produced), [undefined, 25]);
+  assert.equal(model(report, "months", 2024).sum.change, undefined);
 });
 
 test("without a contract there is no GSE", () => {

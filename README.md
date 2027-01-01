@@ -74,8 +74,10 @@ riavvia Home Assistant.
 | ![Confronto tra gli anni](docs/images/it/scheda-anni.png) | <img src="docs/images/it/telefono.png" alt="La scheda sul telefono" width="260"> |
 
 - **Mesi / Anni**: un anno alla volta, o tutti insieme. Toccando un anno nella tabella si aprono i suoi mesi.
-- **Euro / Energia**: la resa in euro, o i kWh prodotti.
+- **Euro / Energia**: la resa in euro, o i kWh prodotti. Cambiano il riepilogo, il grafico e la tabella.
 - Il **trattino** su ogni colonna è lo stesso mese dell'anno prima.
+- La colonna **Sul 2025** (o **Sull'anno prima**) è la differenza, in euro o in kWh. Conta solo i mesi interi
+  presenti in entrambi gli anni: il mese in corso e un primo mese iniziato a metà restano fuori.
 - Il segno **≈** indica una stima: sparisce quando scrivi il conguaglio del GSE.
 - Toccando una colonna, o passandoci sopra, compaiono i valori precisi.
 

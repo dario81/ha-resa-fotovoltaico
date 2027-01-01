@@ -4,7 +4,7 @@ const TEXT = {
     name: "Resa Fotovoltaico", description: "Risparmio e pagamenti GSE, mese per mese",
     months: "Mesi", years: "Anni", money: "Euro", energy: "Energia",
     savings: "Risparmio", gse: "GSE", total: "Totale", home: "In casa", exported: "Immessa", produced: "Prodotta",
-    month: "Mese", year: "Anno", worth: "Resa", previous: "Anno prima", balance: "Conguaglio previsto",
+    month: "Mese", year: "Anno", worth: "Resa", previous: "Anno prima", than: "Sul", thanBefore: "Sull’anno prima", whole: "stessi mesi interi", like: "Le differenze contano solo i mesi interi presenti in entrambi gli anni.", balance: "Conguaglio previsto",
     selfConsumption: "Autoconsumo", selfSufficiency: "Autosufficienza",
     selfConsumptionHelp: "della produzione usata in casa", selfSufficiencyHelp: "dei consumi coperta dal sole",
     since: "da", estimate: "≈ Stima: diventa definitiva quando inserisci il conguaglio del GSE e le tariffe di quel periodo.",
@@ -17,7 +17,7 @@ const TEXT = {
     name: "Resa Fotovoltaico", description: "Savings and GSE payments, month by month",
     months: "Months", years: "Years", money: "Euro", energy: "Energy",
     savings: "Savings", gse: "GSE", total: "Total", home: "At home", exported: "Exported", produced: "Produced",
-    month: "Month", year: "Year", worth: "Yield", previous: "Year before", balance: "Expected balance",
+    month: "Month", year: "Year", worth: "Yield", previous: "Year before", than: "vs", thanBefore: "vs year before", whole: "same whole months", like: "The differences only count the whole months that both years have.", balance: "Expected balance",
     selfConsumption: "Self-consumption", selfSufficiency: "Self-sufficiency",
     selfConsumptionHelp: "of the production used at home", selfSufficiencyHelp: "of the consumption covered by the sun",
     since: "from", estimate: "≈ Estimate: it becomes final when you enter the GSE balance and the tariffs of that period.",
@@ -43,6 +43,28 @@ export const ticks = (top, count = 4) => {
   return Array.from({ length: Math.ceil(top / step - 1e-9) + 1 }, (_, i) => +(i * step).toPrecision(12));
 };
 
+const COMPARED = ["produced", "not_bought", "exported", "total"];
+
+/** How much a year changed from the one before, in each month: only whole months that both years have. */
+export const changes = (report, year) => {
+  const find = (y, number) => report.months.find((m) => m.year === y && m.month === number && m.whole);
+  return Array.from({ length: 12 }, (_, i) => {
+    const own = find(year, i + 1), last = find(year - 1, i + 1);
+    if (!own || !last) return undefined;
+    // Without the GSE in one of the two years, their totals are different things
+    const same = (own.gse == null) === (last.gse == null);
+    return Object.fromEntries(COMPARED.map((key) => [key, key === "total" && !same ? null : own[key] - last[key]]));
+  });
+};
+
+const together = (list) => {
+  const known = list.filter(Boolean);
+  return known.length ? Object.fromEntries(COMPARED.map((key) => {
+    const values = known.map((c) => c[key]).filter((v) => v != null);
+    return [key, values.length ? values.reduce((a, b) => a + b, 0) : null];
+  })) : undefined;
+};
+
 /** Rows to draw: the twelve months of a year, or all the years. */
 export const model = (report, view, year) => {
   const settled = Object.fromEntries(report.years.map((y) => [y.year, y.settled]));
@@ -56,16 +78,16 @@ export const model = (report, view, year) => {
     return { hasGse, rows: report.years.map((y, i) => {
       // The first year may start late: it says so, and is not compared with the next one
       const from = months(y.year)[0]?.month ?? 1, past = report.years[i - 1];
-      return { ...row(y, y.year, past && (months(past.year)[0]?.month ?? 1) === 1 ? past : undefined), from };
+      return { ...row(y, y.year, past && (months(past.year)[0]?.month ?? 1) === 1 ? past : undefined), from, change: together(changes(report, y.year)) };
     }), sum: null };
   }
-  const before = months(year - 1);
+  const before = months(year - 1), change = changes(report, year);
   const rows = Array.from({ length: 12 }, (_, i) => {
     const own = months(year).find((m) => m.month === i + 1), last = before.find((m) => m.month === i + 1);
-    return own ? row(own, i + 1, last) : { key: i + 1, before: last, none: true };
+    return own ? { ...row(own, i + 1, last), change: change[i] } : { key: i + 1, before: last, none: true };
   });
   const sum = report.years.find((y) => y.year === year);
-  return { hasGse, rows, sum: sum && row(sum, "sum", report.years.find((y) => y.year === year - 1)) };
+  return { hasGse, rows, sum: sum && { ...row(sum, "sum", report.years.find((y) => y.year === year - 1)), change: together(change) } };
 };
 
 /** The two parts of a bar. */
@@ -103,7 +125,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{font-weight:500;font-size:12px;color:var(--secondary-text-color);text-align:right;padding:6px 0 6px 8px;white-space:nowrap}
 td{text-align:right;padding:6px 0 6px 8px;border-top:1px solid var(--divider-color);white-space:nowrap}
 th:first-child,td:first-child{text-align:left;padding-left:0}tr.sum td{font-weight:600}tr.no td{color:var(--secondary-text-color)}
-tr[data-year]{cursor:pointer}
+tr[data-year]{cursor:pointer}.more{color:#4c9f63}.less{color:#d9695c}
 .note{font-size:12px;line-height:16px;color:var(--secondary-text-color)}
 .wide .in{padding:20px}
 .two{display:grid;gap:28px;align-items:start}.two>div{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -226,6 +248,14 @@ export class ResaFotovoltaicoCard extends Base {
     return value == null ? "–" : `${this._number(value, digits)} kWh`;
   }
 
+  /** A difference with its sign. More is better, except for the exported energy, which has no colour. */
+  _change(value, key, unit = "") {
+    if (value == null) return "–";
+    const style = { signDisplay: "exceptZero", ...(key === "total" && { style: "currency", currency: "EUR" }) };
+    const rounded = Math.round(value), css = key === "exported" || !rounded ? "" : rounded > 0 ? "more" : "less";
+    return `<span class="${css}">${this._number(rounded || 0, 0, style)}${unit}</span>`;
+  }
+
   _month(number, style = "long", alone = true) {
     const name = new Intl.DateTimeFormat(language(this._hass), { month: style, timeZone: "UTC" }).format(Date.UTC(2024, number - 1, 1));
     return alone ? name[0].toUpperCase() + name.slice(1) : name;
@@ -272,11 +302,12 @@ export class ResaFotovoltaicoCard extends Base {
     const about = (!all && sum.guessed) || (all && report.years.some((y) => !y.settled && y.gse != null)) ? "≈ " : "";
     const when = all ? `${report.years[0].year}–${report.years.at(-1).year}` : this._year;
     const boxes = [];
+    const than = (key, unit) => (!all && sum.change?.[key] != null ? `${this._change(sum.change[key], key, unit)} ${t.than.toLowerCase()} ${this._year - 1}, ${t.whole}` : "");
     if (this._unit === "energy") {
-      boxes.push(box(`${t.produced} ${when}`, this._kwh(item.produced), "", "first"));
+      boxes.push(box(`${t.produced} ${when}`, this._kwh(item.produced), than("produced", " kWh"), "first"));
       boxes.push(box(`<i class="key a"></i>${t.home}`, this._kwh(item.not_bought)), box(`<i class="key b"></i>${t.exported}`, this._kwh(item.exported)));
     } else {
-      boxes.push(box(`${t.worth} ${when}`, (hasGse ? about : "") + this._euro(item.total, 0), "", "first"));
+      boxes.push(box(`${t.worth} ${when}`, (hasGse ? about : "") + this._euro(item.total, 0), than("total"), "first"));
       if (hasGse) boxes.push(box(`<i class="key a"></i>${t.savings}`, this._euro(item.savings, 0)), box(`<i class="key b"></i>${t.gse}`, about + this._euro(item.gse, 0)));
       if (!all && sum.guessed && sum.advances != null) boxes.push(box(t.balance, `≈ ${this._euro(sum.gse_estimate - sum.advances, 0)}`));
     }
@@ -320,12 +351,17 @@ export class ResaFotovoltaicoCard extends Base {
 
   _table(t, { rows, sum, hasGse }) {
     const years = this._view === "years", energy = this._unit === "energy";
-    // On a phone only the columns of the chosen unit are shown
-    const columns = [
-      ["produced", "kwh", true], ["not_bought", "kwh", true, "home"], ["exported", "kwh", true],
-      ["savings", "euro", false], ...(hasGse ? [["gse", "euro", false], ["total", "euro", false]] : []),
-    ].map(([key, kind, isEnergy, label]) => ({ key, kind, label: t[label ?? key] + (kind === "kwh" ? " (kWh)" : ""), css: isEnergy === energy ? "" : "off" }));
+    const narrow = (this._width ?? 400) < 640, compared = rows.some((r) => r.change);
+    const than = years ? (narrow ? t.previous : t.thanBefore) : `${t.than} ${this._year - 1}`;
+    // The energy has no euros; the euros show the energy too where there is room. Each difference follows its column
+    const columns = (energy
+      ? [["produced", "kwh"], ["produced", "change"], ["not_bought", "kwh", "home"], ["not_bought", "change", , "off"], ["exported", "kwh"], ["exported", "change", , "off"]]
+      : [["produced", "kwh", , "off"], ["not_bought", "kwh", "home", "off"], ["exported", "kwh", , "off"], ["savings", "euro"],
+        ...(hasGse ? [["gse", "euro"], ["total", "euro"]] : []), ["total", "change", , hasGse ? "off" : ""]]
+    ).filter(([, kind]) => kind !== "change" || compared)
+      .map(([key, kind, label, css = ""]) => ({ key, kind, css, label: kind === "change" ? than : t[label ?? key] + (kind === "kwh" && !narrow ? " (kWh)" : "") }));
     const cell = (row, c) => {
+      if (c.kind === "change") return `<td class="${c.css}">${this._change(row.change?.[c.key], c.key)}</td>`;
       const about = row.guessed && (c.key === "gse" || c.key === "total") ? "≈ " : "";
       return `<td class="${c.css}">${row.none ? "–" : about + (c.kind === "kwh" ? this._number(row[c.key], 0) : this._euro(row[c.key]))}</td>`;
     };
@@ -338,8 +374,8 @@ export class ResaFotovoltaicoCard extends Base {
 
   _notes(t, report, { rows, hasGse }) {
     const notes = [];
-    // On a phone the view of the energy has no euros
-    if (hasGse && (this._unit === "money" || (this._width ?? 400) >= 640) && rows.some((r) => r.guessed || r.estimated)) notes.push(t.estimate);
+    if (hasGse && this._unit === "money" && rows.some((r) => r.guessed || r.estimated)) notes.push(t.estimate);
+    if (this._view === "years" && this._config.table !== false && rows.some((r) => r.change)) notes.push(t.like);
     if (report.uses_gme) notes.push(t.source);
     return notes.length ? `<div class="note">${notes.join("<br>")}</div>` : "";
   }
