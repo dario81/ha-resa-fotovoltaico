@@ -110,7 +110,7 @@ button[disabled]{opacity:.3;cursor:default}
 .step button{width:40px;padding:0;font-size:22px}
 .soft{color:var(--secondary-text-color)}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 20px;align-items:start}
-.kpi>div{min-width:0}.kpi .v{font-size:22px;line-height:28px;font-weight:600;white-space:nowrap}.kpi .first .v{font-size:34px;line-height:36px}
+.kpi>div{min-width:0}.kpi .v{font-size:22px;line-height:28px;font-weight:600;white-space:nowrap}.kpi .first .v{font-size:34px;line-height:36px}.v small{font-size:18px}
 .kpi .d{font-size:12px;line-height:16px;color:var(--secondary-text-color)}
 .key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.key.a{background:var(--home)}.key.b{background:var(--grid)}
 .key.p{height:0;border-top:2px solid var(--secondary-text-color);border-radius:0;width:14px;vertical-align:4px}
@@ -304,7 +304,7 @@ export class ResaFotovoltaicoCard extends Base {
     const boxes = [];
     const than = (key, unit) => (!all && sum.change?.[key] != null ? `${this._change(sum.change[key], key, unit)} ${t.than.toLowerCase()} ${this._year - 1}, ${t.whole}` : "");
     if (this._unit === "energy") {
-      boxes.push(box(`${t.produced} ${when}`, this._kwh(item.produced), than("produced", " kWh"), "first"));
+      boxes.push(box(`${t.produced} ${when}`, `${this._number(item.produced, 0)} <small>kWh</small>`, than("produced", " kWh"), "first"));
       boxes.push(box(`<i class="key a"></i>${t.home}`, this._kwh(item.not_bought)), box(`<i class="key b"></i>${t.exported}`, this._kwh(item.exported)));
     } else {
       boxes.push(box(`${t.worth} ${when}`, (hasGse ? about : "") + this._euro(item.total, 0), than("total"), "first"));
