@@ -248,11 +248,11 @@ export class ResaFotovoltaicoCard extends Base {
     return value == null ? "–" : `${this._number(value, digits)} kWh`;
   }
 
-  /** A difference with its sign. More is better, except for the exported energy, which has no colour. */
+  /** A difference with its sign: green when there is more, red when there is less. */
   _change(value, key, unit = "") {
     if (value == null) return "–";
     const style = { signDisplay: "exceptZero", ...(key === "total" && { style: "currency", currency: "EUR" }) };
-    const rounded = Math.round(value), css = key === "exported" || !rounded ? "" : rounded > 0 ? "more" : "less";
+    const rounded = Math.round(value), css = !rounded ? "" : rounded > 0 ? "more" : "less";
     return `<span class="${css}">${this._number(rounded || 0, 0, style)}${unit}</span>`;
   }
 
